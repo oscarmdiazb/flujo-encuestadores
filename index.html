@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flujo del día · Encuesta Ronda 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --azul:#3AABE3; --verde:#4BAD4E; --naranja:#F47920; --morado:#8B4EA6;
+    --tinta:#23232b; --gris:#70707d; --linea:#e3e3ec; --fondo:#f4f5f8;
+    --card:#ffffff; --sombra:0 2px 12px rgba(25,25,60,.06);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; background:var(--fondo); color:var(--tinta);
+    font-family:'Nunito Sans',system-ui,sans-serif; line-height:1.45;}
+  .wrap{max-width:640px; margin:0 auto; padding:0 14px 90px;}
+
+  /* Header */
+  header{position:sticky; top:0; z-index:20; background:var(--fondo);
+    padding:14px 0 8px; border-bottom:1px solid var(--linea); margin-bottom:14px;}
+  .titlerow{display:flex; justify-content:space-between; align-items:baseline; gap:10px;}
+  h1{font-family:'Nunito',sans-serif; font-weight:900; font-size:1.25rem; margin:0;}
+  .fecha{font-size:.78rem; color:var(--gris); font-weight:700; white-space:nowrap;}
+  .tabs{display:flex; gap:8px; margin-top:10px;}
+  .tab{flex:1; border:1.5px solid var(--linea); background:var(--card); color:var(--gris);
+    font-family:'Nunito',sans-serif; font-weight:800; font-size:.85rem; padding:9px 6px;
+    border-radius:11px; cursor:pointer; transition:all .15s;}
+  .tab.active{background:var(--tinta); color:#fff; border-color:var(--tinta);}
+  .pbar-row{display:flex; align-items:center; gap:10px; margin-top:12px;}
+  .pbar{flex:1; height:9px; background:#e6e6ee; border-radius:20px; overflow:hidden;}
+  .pbar>i{display:block; height:100%; width:0; border-radius:20px;
+    background:linear-gradient(90deg,var(--verde),var(--azul)); transition:width .4s ease;}
+  .pcount{font-size:.78rem; font-weight:800; color:var(--gris); white-space:nowrap;}
+  .reset{margin-top:10px; width:100%; border:1px dashed var(--linea); background:transparent;
+    color:var(--gris); font-family:'Nunito',sans-serif; font-weight:700; font-size:.8rem;
+    padding:8px; border-radius:10px; cursor:pointer;}
+  .reset:active{background:#eee;}
+
+  /* Timeline */
+  .step{position:relative; padding-left:52px; padding-bottom:14px;}
+  .step::before{content:""; position:absolute; left:19px; top:6px; bottom:-6px;
+    width:3px; background:var(--linea);}
+  .step:last-child::before{display:none;}
+  .step.done::before{background:var(--verde);}
+  .node{position:absolute; left:0; top:0; width:40px; height:40px; border-radius:50%;
+    background:var(--card); border:3px solid var(--linea); color:var(--gris);
+    display:flex; align-items:center; justify-content:center; font-family:'Nunito',sans-serif;
+    font-weight:900; font-size:1rem; z-index:2; transition:all .2s;}
+  .step.active .node{border-color:var(--azul); color:var(--azul); box-shadow:0 0 0 4px rgba(58,171,227,.14);}
+  .step.done .node{background:var(--verde); border-color:var(--verde); color:#fff;}
+
+  .head{background:var(--card); border:1px solid var(--linea); border-radius:13px;
+    padding:12px 14px; cursor:pointer; box-shadow:var(--sombra); display:flex;
+    align-items:center; gap:10px; transition:border-color .15s;}
+  .step.active .head{border-color:var(--azul);}
+  .head .ico{font-size:1.15rem; line-height:1;}
+  .head .tt{flex:1;}
+  .head .tt b{font-family:'Nunito',sans-serif; font-weight:800; font-size:1rem; display:block;}
+  .head .tt small{color:var(--gris); font-size:.76rem; font-weight:700;}
+  .head .chev{color:var(--gris); font-size:1.2rem; transition:transform .2s;}
+  .step.active .head .chev{transform:rotate(90deg);}
+
+  .items{display:none; background:var(--card); border:1px solid var(--linea); border-top:none;
+    border-radius:0 0 13px 13px; margin-top:-6px; padding:6px 6px 8px; box-shadow:var(--sombra);}
+  .step.active .items{display:block;}
+  .chk{display:flex; align-items:flex-start; gap:11px; padding:9px 8px; border-radius:9px; cursor:pointer;}
+  .chk:active{background:#f4f4f8;}
+  .chk input{appearance:none; -webkit-appearance:none; flex:0 0 auto; margin:1px 0 0;
+    width:23px; height:23px; border:2.2px solid var(--linea); border-radius:6px; background:#fff;
+    position:relative; cursor:pointer; transition:all .15s;}
+  .chk input:checked{background:var(--verde); border-color:var(--verde);}
+  .chk input:checked::after{content:""; position:absolute; left:7px; top:3px; width:5px; height:10px;
+    border:solid #fff; border-width:0 3px 3px 0; transform:rotate(45deg);}
+  .chk span{font-size:.92rem;}
+  .chk.on span{color:var(--gris); text-decoration:line-through;}
+  .chk .sub{display:block; font-size:.76rem; color:var(--gris); font-style:italic;
+    text-decoration:none; margin-top:1px;}
+
+  .nav{display:flex; gap:10px; margin-top:6px;}
+  .nav button{flex:1; border:none; border-radius:11px; padding:11px; cursor:pointer;
+    font-family:'Nunito',sans-serif; font-weight:800; font-size:.9rem;}
+  .nav .prev{background:#e7e7ef; color:var(--tinta);}
+  .nav .next{background:var(--azul); color:#fff;}
+  .nav button:disabled{opacity:.4;}
+
+  .done-banner{display:none; text-align:center; background:#eafaf0; border:1px solid #bfe9cc;
+    color:#2f7d44; border-radius:13px; padding:14px; font-family:'Nunito',sans-serif;
+    font-weight:800; margin-top:6px;}
+  .done-banner.show{display:block;}
+  footer{text-align:center; color:var(--gris); font-size:.72rem; margin-top:22px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="titlerow">
+      <h1>Flujo del día</h1>
+      <span class="fecha" id="fecha"></span>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-flujo="encuesta">Día de encuesta</button>
+      <button class="tab" data-flujo="revisita">Revisita</button>
+    </div>
+    <div class="pbar-row">
+      <div class="pbar"><i id="fill"></i></div>
+      <span class="pcount" id="pcount">0 / 0</span>
+    </div>
+    <button class="reset" id="reset">↺ Reiniciar para un nuevo día</button>
+  </header>
+
+  <div id="timeline"></div>
+
+  <div class="done-banner" id="banner">✓ ¡Listo! Completaste todos los pasos de hoy.</div>
+
+  <footer>Encuesta a estudiantes · SED Bogotá 2026 · el progreso se guarda solo y se reinicia cada día</footer>
+</div>
+
+<script>
+// ================= CONTENIDO DEL FLUJO =================
+const FLUJOS = {
+  encuesta: {
+    label:"Día de encuesta",
+    pasos:[
+      { ico:"📅", titulo:"Confirmación de cita", items:[
+        "Contactar a la persona de contacto del colegio para confirmar la cita",
+        "Confirmar detalles de la encuesta (espacio / tiempo)",
+        "Explicar que se van a encuestar <b>todos</b> los estudiantes del aula y de la lista (aunque no estén en el mismo salón)",
+        "Enviar la lista de estudiantes para que el día de la encuesta sepan dónde están"
+      ]},
+      { ico:"🎒", titulo:"Antes de salir", items:[
+        "Celulares cargados al 100%, cargadores, power bank",
+        "Última versión de la <b>Encuesta (SurveyCTO Collect)</b> descargada y en blanco, lista para empezar",
+        "Última versión de los <b>Juegos cooperativos (Con-Clave)</b> descargada y en blanco, lista para empezar",
+        "Audífonos",
+        "Escarapelas con <b>código único</b> de cada estudiante",
+        "<b>Lista de parejas</b> impresa para el juego cooperativo",
+        "Formulario de seguimiento a la encuesta <b>\"IQUARTIL\"</b>",
+        "Formulario de inasistencia y rastreo de estudiantes (para llenar el día de la encuesta)",
+        "Cuadernillo de asistencia y disciplina — <b>últimos 5 días de clase</b> (para llenar el día de la encuesta)",
+        "Cuadernillo de asistencias, disciplina y notas <b>2025</b> (para recoger el día de la revisita)",
+        "<b>Tienda de premios:</b> dulces, regalos y lista de precios",
+        "Hoja de papel para cada estudiante por si quieren escribir algo durante la encuesta",
+        "Encuesta impresa para profes / coordinadores"
+      ]},
+      { ico:"🏫", titulo:"Al llegar al colegio", items:[
+        "Reportarse con el contacto del colegio",
+        "Confirmar aula, jornada y número de estudiantes",
+        "Mostrar la lista de estudiantes al profe y preguntar si hay estudiantes que no están en el aula y dónde encontrarlos para llamarlos"
+      ]},
+      { ico:"🪑", titulo:"Antes de empezar en el aula", items:[
+        "Leer el guion de bienvenida",
+        "Repartir celulares <b>anotando el código por celular</b>, y sentar a los estudiantes en el <b>mismo orden de la lista del juego cooperativo</b> (para emparejarlos más fácil después)"
+      ]},
+      { ico:"📝", titulo:"Durante la encuesta", items:[
+        "De manera <b>privada</b>, hablar con los estudiantes que no quieran hacer la encuesta: hay juegos y premios, si responden ayudan a otros, y si no les toca hacer clase",
+        "Acompañar sin inducir ni sugerir respuestas",
+        "Cuidar la confidencialidad entre estudiantes",
+        "Verificar que se completen todos los módulos",
+        "Monitorear el estado emocional de los estudiantes",
+        "Darles dulce durante la encuesta para bienestar"
+      ]},
+      { ico:"🎁", titulo:"Al terminar la encuesta", items:[
+        "El estudiante muestra al encuestador el <b>pago que eligió</b> en los juegos",
+        "Registrar correctamente el pago y las decisiones de los juegos",
+        "Entregar el <b>premio</b> a quienes terminaron",
+        "Confirmar que la encuesta se haya <b>enviado correctamente</b>",
+        "Abrir el <b>juego cooperativo</b> en el celular, listo para empezar",
+        "Explicar que, cuando todos terminen, se hará un juego que se les indicará en el momento"
+      ]},
+      { ico:"🤝", titulo:"Juego cooperativo y cierre", items:[
+        "Estudiantes sin pareja: emparejar siguiendo las instrucciones de la lista",
+        "Esperar a que <b>todos</b> terminen la encuesta antes del juego",
+        "Leer el guion del juego cooperativo",
+        "Crear las parejas (cada encuestador supervisa ~5–6 parejas)",
+        "Responder dudas sobre cómo funcionan los juegos si es necesario, PERO <b>sin ayudarlos</b>",
+        "Al terminar, asegurarse de que las encuestas se hayan enviado bien",
+        "Recoger los dispositivos"
+      ]},
+      { ico:"✅", titulo:"Al terminar el aula", items:[
+        "Confirmar el envío de todos los formularios",
+        "Confirmar la recolección de <b>todos los celulares</b> antes de dejar salir a los estudiantes",
+        "Agradecer a los estudiantes y al profe",
+        "Recoger materiales y dejar el aula en orden"
+      ]},
+      { ico:"🙏", titulo:"Al terminar el colegio (o durante la visita)", items:[
+        "Agradecer a la persona que ayudó con la logística",
+        "Explicar a la persona de contacto la necesidad de la <b>revisita</b> (conseguir estudiantes que no vinieron + actividad voluntaria en el recreo + recoger el cuaderno de asistencia anual)",
+        "Coordinar la revisita",
+        "Entregar el cuaderno de asistencias, disciplina y notas y avisar que el día de la revisita nosotros lo llenamos, pero necesitamos acceso a la información",
+        "Pedir asistencia y reportes de disciplina de los últimos 5 días"
+      ]},
+      { ico:"🌙", titulo:"Fin del día", items:[
+        "Sincronizar / enviar TODOS los formularios (0 pendientes)",
+        "Poner tablets a cargar",
+        "Reportar novedades del día al coordinador",
+        "Confirmar agenda del siguiente colegio / aula"
+      ]}
+    ]
+  },
+  revisita: {
+    label:"Revisita",
+    pasos:[
+      { ico:"🎒", titulo:"Antes de la revisita", items:[
+        "Celulares con la encuesta y los juegos descargados y listos",
+        "Lista de estudiantes <b>ausentes</b> de la primera visita que deben hacer la encuesta",
+        "Formulario de toma de asistencia y disciplina — <b>últimos 5 días</b>",
+        "Lista de <b>equipos</b> para la actividad del recreo",
+        "Asignación de <b>escarapelas y equipos</b> por estudiante",
+        "Materiales de la actividad del recreo",
+        "Incentivos / premios para estudiantes ausentes",
+        "<b>Protocolo de auto-encuesta</b> (link web) para estudiantes que no están pero que el coordinador puede ayudar a que la hagan"
+      ]},
+      { ico:"📋", titulo:"En el aula", items:[
+        "<b>Llamar lista</b> y registrar quién vino y quién no<span class='sub'>anotar el motivo de cada ausencia</span>",
+        "Leer el guion de la actividad del recreo y mencionar los <b>grupos de juego</b>",
+        "Sacar y aplicar la encuesta a los estudiantes que faltaron el día de la encuesta"
+      ]},
+      { ico:"🧑‍💻", titulo:"Encuesta estudiantes faltantes", items:[
+        "Apoyarlos durante la encuesta de autollenado",
+        "Darles los <b>premios</b> correspondientes",
+        "Emparejarlos <b>aleatoriamente</b> para el juego cooperativo",
+        "Confirmar el envío de todos los formularios"
+      ]},
+      { ico:"📒", titulo:"Administrativo y cierre", items:[
+        "Llenar el <b>cuaderno anual</b> de asistencia / disciplina y notas con la información que dejó a disposición el colegio"
+      ]}
+    ]
+  }
+};
+
+// ================= ESTADO =================
+const KEY = "flujo_r3_v1";
+const hoy = new Date().toISOString().slice(0,10);
+let store = load();
+if(store.date !== hoy){ store = { date:hoy, checks:{}, flujo:"encuesta", active:{encuesta:0, revisita:0} }; save(); }
+if(!store.active) store.active = {encuesta:0, revisita:0};
+let flujoActual = store.flujo || "encuesta";
+
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(store)); }
+function ckey(f,s,i){ return f+":"+s+":"+i; }
+
+document.getElementById("fecha").textContent =
+  new Date().toLocaleDateString("es-CO",{weekday:"long", day:"numeric", month:"long"});
+
+const timeline = document.getElementById("timeline");
+
+function stepDone(f,si){
+  return FLUJOS[f].pasos[si].items.every((_,i)=> store.checks[ckey(f,si,i)]);
+}
+
+function render(){
+  const flujo = FLUJOS[flujoActual];
+  const active = store.active[flujoActual] ?? 0;
+  timeline.innerHTML = "";
+  flujo.pasos.forEach((paso, si)=>{
+    const done = stepDone(flujoActual, si);
+    const isActive = si === active;
+    const nDone = paso.items.filter((_,i)=> store.checks[ckey(flujoActual,si,i)]).length;
+
+    const step = document.createElement("div");
+    step.className = "step" + (done?" done":"") + (isActive?" active":"");
+    step.innerHTML = `
+      <div class="node">${done?"✓":(si+1)}</div>
+      <div class="head" data-si="${si}">
+        <span class="ico">${paso.ico}</span>
+        <div class="tt"><b>${paso.titulo}</b><small>${nDone}/${paso.items.length} hechos</small></div>
+        <span class="chev">›</span>
+      </div>
+      <div class="items">
+        ${paso.items.map((it,i)=>{
+          const on = !!store.checks[ckey(flujoActual,si,i)];
+          return `<label class="chk ${on?'on':''}"><input type="checkbox" data-si="${si}" data-i="${i}" ${on?'checked':''}><span>${it}</span></label>`;
+        }).join("")}
+        <div class="nav">
+          <button class="prev" ${si===0?'disabled':''} data-go="${si-1}">‹ Anterior</button>
+          <button class="next" ${si===flujo.pasos.length-1?'disabled':''} data-go="${si+1}">Siguiente ›</button>
+        </div>
+      </div>`;
+    timeline.appendChild(step);
+  });
+  refreshProgress();
+}
+
+function refreshProgress(){
+  const flujo = FLUJOS[flujoActual];
+  let total=0, done=0;
+  flujo.pasos.forEach((p,si)=> p.items.forEach((_,i)=>{ total++; if(store.checks[ckey(flujoActual,si,i)]) done++; }));
+  document.getElementById("fill").style.width = total? (100*done/total)+"%" : "0%";
+  document.getElementById("pcount").textContent = done+" / "+total;
+  document.getElementById("banner").classList.toggle("show", total>0 && done===total);
+}
+
+// eventos
+timeline.addEventListener("click", e=>{
+  const head = e.target.closest(".head");
+  if(head){ store.active[flujoActual] = +head.dataset.si; save(); render(); return; }
+  const go = e.target.closest("[data-go]");
+  if(go && !go.disabled){ store.active[flujoActual] = +go.dataset.go; save(); render();
+    window.scrollTo({top:0, behavior:"smooth"}); return; }
+});
+timeline.addEventListener("change", e=>{
+  if(e.target.type!=="checkbox") return;
+  const si=+e.target.dataset.si, i=+e.target.dataset.i;
+  store.checks[ckey(flujoActual,si,i)] = e.target.checked;
+  save(); render();
+});
+
+document.querySelectorAll(".tab").forEach(t=>{
+  t.addEventListener("click", ()=>{
+    flujoActual = t.dataset.flujo; store.flujo = flujoActual; save();
+    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active", x===t));
+    render(); window.scrollTo({top:0, behavior:"smooth"});
+  });
+});
+
+document.getElementById("reset").addEventListener("click", ()=>{
+  if(confirm("¿Reiniciar el checklist para un nuevo día? Se desmarcan todos los pasos.")){
+    store = { date:hoy, checks:{}, flujo:flujoActual, active:{encuesta:0, revisita:0} };
+    save(); render(); window.scrollTo({top:0, behavior:"smooth"});
+  }
+});
+
+render();
+</script>
+</body>
+</html>
